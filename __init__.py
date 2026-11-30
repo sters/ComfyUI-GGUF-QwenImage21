@@ -16,20 +16,17 @@ TAG = "[GGUF-QwenImage21]"
 ARCH = "qwen_image21"
 
 
-def _find_loader_modules():
+def _find_loader():
     # Look only at real module attributes (__dict__): some modules, e.g. torch.ops namespaces,
     # answer hasattr() for any name.
-    loader = nodes = None
     for m in list(sys.modules.values()):
         if not isinstance(m, types.ModuleType):
             continue
         d = m.__dict__
         path = (d.get("__file__") or "").replace("\\", "/")
         if path.endswith("/loader.py") and "gguf_sd_loader" in d and "IMG_ARCH_LIST" in d:
-            loader = m
-        elif path.endswith("/nodes.py") and "gguf_sd_loader" in d and "UnetLoaderGGUF" in d:
-            nodes = m
-    return loader, nodes
+            return m
+    return None
 
 
 def _make_sd_loader(orig, loader):
@@ -46,8 +43,8 @@ def _make_sd_loader(orig, loader):
 
 
 def _patch():
-    loader, nodes = _find_loader_modules()
-    if loader is None or nodes is None:
+    loader = _find_loader()
+    if loader is None:
         return False
 
     # GGUFs tagged `general.architecture = qwen_image21`
@@ -62,8 +59,14 @@ def _patch():
             keys_detect = [("img_in.weight", "txt_in.in_layer.weight", "txt_in.text_norm.weight")]
         convert.arch_list.append(ModelQwenImage21)
 
-    if not getattr(nodes.gguf_sd_loader, "_qwen_image21_patched", False):
-        nodes.gguf_sd_loader = _make_sd_loader(nodes.gguf_sd_loader, loader)
+    # node modules import gguf_sd_loader by name (nodes.py upstream, nodes/gguf.py in ComfyUI-GGUF-Loader),
+    # so rebind it everywhere it was imported
+    orig = loader.gguf_sd_loader
+    if not getattr(orig, "_qwen_image21_patched", False):
+        patched = _make_sd_loader(orig, loader)
+        for m in list(sys.modules.values()):
+            if isinstance(m, types.ModuleType) and m.__dict__.get("gguf_sd_loader") is orig:
+                m.gguf_sd_loader = patched
 
     logging.info(f"{TAG} ComfyUI-GGUF patched for Qwen-Image-2.1 DiT GGUFs.")
     return True

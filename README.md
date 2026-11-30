@@ -1,6 +1,7 @@
 # ComfyUI-GGUF-QwenImage21
 
-A small add-on for [city96/ComfyUI-GGUF](https://github.com/city96/ComfyUI-GGUF) that lets `UnetLoaderGGUF`
+A small add-on for [city96/ComfyUI-GGUF](https://github.com/city96/ComfyUI-GGUF) or
+[ComfyUI-GGUF-Loader](https://github.com/ChrisColeTech/ComfyUI-GGUF-Loader) that lets `UnetLoaderGGUF`
 load Qwen-Image-2.1 DiT GGUFs. It adds no nodes. Based on the Qwen-Image-2.1 changes in
 [leejet/ComfyUI-GGUF](https://github.com/leejet/ComfyUI-GGUF).
 
@@ -17,7 +18,7 @@ cd ComfyUI/custom_nodes
 git clone https://github.com/sters/ComfyUI-GGUF-QwenImage21
 ```
 
-ComfyUI-GGUF must also be installed. Restart ComfyUI; the console shows
+One of the two must also be installed. Restart ComfyUI; the console shows
 `[GGUF-QwenImage21] ComfyUI-GGUF patched for Qwen-Image-2.1 DiT GGUFs.`
 
 ## Usage
